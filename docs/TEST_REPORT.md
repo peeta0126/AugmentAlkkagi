@@ -1,6 +1,21 @@
 # 테스트 보고서
 
-최종 검증일: 2026-10-28
+## 문서 정비 중 선택 검사 (2026-11-21)
+
+Godot 실행 파일의 `--version`은 `4.7.2.stable.official.ed1daf0bf`입니다. 현재 코드는 프로토콜 v6이며 아래 네 개만 headless로 실행했습니다.
+
+| 개별 스크립트 | 관찰 결과 |
+| --- | --- |
+| `test_stasis_pass_turn.gd` | PASS, 종료 코드 0 |
+| `test_client_active_skill.gd` | PASS, 종료 코드 0 |
+| `test_shot_power_reset.gd` | PASS, 종료 코드 0 |
+| `test_all_augments.gd` | PASS, 종료 코드 0 |
+
+GD-Sync null 인스턴스 접근·디버거/profiler 관련 SCRIPT ERROR/ERROR, 인증서 저장소와 지정 로그 경로 쓰기 오류도 출력됐습니다. 중복 요청 거부 경고는 의도된 부정 입력 검사입니다. PASS 단언과 오류 로그를 함께 기록하며 오류 없는 실행이나 전체 회귀 성공으로 표현하지 않습니다. 이번에는 실제 GD-Sync 접속·2인 플레이·내보내기를 실행하지 않았습니다.
+
+## 이전 검증 기록 (2026-10-28)
+
+아래는 당시 v4 기준 결과이며 현재 버전에 자동 적용하지 않습니다.
 
 ## 자동 회귀 테스트
 
