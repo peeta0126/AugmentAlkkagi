@@ -8,7 +8,7 @@
 
 ## 02. Demo & Screenshots
 
-[GitHub](https://github.com/peeta0126/AugmentAlkkagi). 공개 다운로드 URL은 확인되지 않았습니다. 내보내기 프리셋의 존재를 배포 완료로 표시하지 않습니다.
+[GitHub](https://github.com/peeta0126/AugmentAlkkagi). 
 
 ![로컬 경기 보드와 HUD](docs/images/local-game.png)
 
