@@ -1,101 +1,108 @@
 # 증강 알까기 (Augment Alkkagi)
 
-돌을 밀어 상대 돌을 보드 밖으로 보내는 물리 알까기에 증강 선택을 결합한 2인 대전 게임입니다. 한 PC에서 번갈아 플레이하거나 GD-Sync 방 코드로 온라인 대전을 시작합니다.
+> 3인 팀 · 2026.10 ~ 2026.11 · Godot 4 / GDScript
 
-## 01. Project Overview
+알까기에 "증강"을 붙인 2인 대전 게임입니다.
+돌을 튕겨 상대 돌을 판 밖으로 밀어내는 기본 규칙은 그대로 두고, 라운드마다 고르는 증강으로 돌을 변신시키거나 발사 방식을 바꾸거나 판의 조건을 바꿀 수 있습니다.
+한 PC에서 번갈아 하거나, 방 코드로 온라인 대전을 할 수 있습니다.
 
-한 번의 발사뿐 아니라 돌의 변신·발사 방식·필드 조건을 바꾸는 증강 조합을 경기 흐름에 연결합니다. 호스트가 규칙과 물리를 확정하고 참가자는 입력을 요청하는 구조로 로컬·온라인 경기를 구성했습니다.
+![로컬 대전 화면](docs/images/local-game.png)
 
-## 02. Demo & Screenshots
+## 만들게 된 계기
 
-[GitHub](https://github.com/peeta0126/AugmentAlkkagi). 
+친구와 게임을 하고 나서 "이런 걸 우리가 직접 만들어 보면 재밌겠다"는 얘기가 나왔고, 처음에는 고급웹프로그래밍 수업 프로젝트로 시작했습니다.
+그런데 돌 충돌과 물리를 다루다 보니 웹보다는 게임 엔진이 맞겠다고 판단해서 Godot으로 옮겼고, 이왕 만드는 김에 게임 공모전에 내 보자는 목표를 잡았습니다.
+지역 참가 조건을 맞추지 못해 공모전에 제출하지는 못했지만, 온라인 대전까지 되는 상태로 완성했습니다.
 
-![로컬 경기 보드와 HUD](docs/images/local-game.png)
+## 내가 맡은 부분
 
-2026-11-18 Portfolio 작업에서 격리 복사본으로 렌더링한 실제 보드·HUD 이미지를 재사용했습니다. 온라인 연결 성공 화면이나 이번 테스트 실행 캡처가 아닙니다.
+- **기획**: 게임 규칙과 증강 구성을 팀원과 같이 정했습니다. 팀원이 증강 아이디어를 내면 제가 구현해서 직접 플레이해 보고, "이건 이렇게 바꾸는 게 낫겠다"는 식으로 다시 제안하면서 다듬었습니다.
+- **기본 뼈대와 물리**: 경기 상태 흐름(준비 → 배치 → 증강 선택 → 조준·발사 → 라운드 판정), 돌의 물리, 판 밖 이탈 판정을 만들었습니다.
+- **증강 시스템**: 증강을 Resource와 개별 Effect 스크립트로 나눠서 새 증강을 추가하기 쉽게 만들었고, 22종을 구현했습니다.
+- **온라인 대전**: GD-Sync로 방 코드 기반 온라인 대전을 붙였습니다. 호스트가 물리와 규칙 결과를 정하고, 참가자는 입력만 보내는 구조입니다.
+- **초기 게임 디자인**: 판과 돌, HUD의 초기 디자인을 잡았습니다.
+- **QA**: 세 번째 팀원이 합류한 뒤 UI를 다듬는 과정에서 생기는 버그를 직접 플레이하며 찾아서 공유하고 고쳤습니다.
 
-실행 → 로컬 대전 또는 온라인 방 생성/코드 참가 → 준비·돌 개수/모드 설정 → 배치·시작 증강 → 조준·발사·증강 사용 → 라운드 보상·승패 순서로 진행합니다.
+## 주요 기능
 
-## 03. Key Features
+- **물리 대전**: 중력 없는 `RigidBody2D`로 돌을 움직이고, 감속·정지·판 밖 이탈을 판정합니다. 시작 돌은 3~5개, 배치는 자유입니다.
+- **증강 22종**: 시작할 때와 3라운드마다 고르고, 최대 3개까지 가질 수 있습니다. 새로고침과 한 번에 2개씩 고르는 혼돈 모드가 있습니다. 전체 목록은 [증강 명세](docs/AUGMENT_DESIGN.md)에 있습니다.
+- **액티브 증강 조작**: 내 돌, 상대 돌, 판 위 위치 중에서 대상을 고르고 취소할 수 있습니다. 증강마다 횟수, 쿨다운, 턴 소비가 다릅니다.
+- **온라인 대전**: 6자리 방 코드로 2명이 접속하고, 준비 상태·설정·배치·증강 선택을 동기화합니다.
 
-- **물리 대전:** 중력 0의 `RigidBody2D`, CCD와 감속·정지·보드 이탈 판정으로 발사 결과를 처리합니다. 3~5개 시작 돌과 자유 배치를 지원합니다.
-- **증강 22종:** Resource와 개별 Effect를 카탈로그에 등록합니다. 시작·공동 3/6라운드 선택, 최대 3개 보유, 새로고침·혼돈 모드를 적용합니다. 혼돈 모드도 남은 보유 칸을 초과하지 않습니다.
-- **라운드 진행:** 양쪽의 정상 행동 완료와 물리 해소·승패 판정을 거쳐 공동 라운드를 증가시킵니다. 경기 종료 뒤 추가 증강 선택을 열지 않습니다.
-- **액티브 조작:** 자기 돌·상대 돌·보드 위치 등의 대상을 선택하고 취소할 수 있습니다. 횟수·쿨다운·턴 소비는 증강마다 다릅니다. [22종 명세](docs/AUGMENT_DESIGN.md)
-- **동결 차례 넘기기:** 타임 프리즈로 발사할 돌이 없을 때 수동으로 턴을 넘깁니다. 온라인에서는 호스트가 턴 revision과 요청 순서를 검증합니다.
-- **온라인 대전:** 6자리 방 코드, 최대 2인, 준비·설정·배치·증강 동기화, 호스트 입력 검증과 참가자 보간을 제공합니다.
+조작은 내 돌을 마우스로 당겼다 놓으면 발사, 우클릭이나 Esc로 조준 취소입니다.
 
-기본 조작은 내 돌을 왼쪽 버튼으로 당겼다 놓아 발사, 우클릭/Esc로 조준·대상 선택 취소입니다. 월마리아는 R로 방향을 바꿉니다. 일반 발사를 할 수 없는 상태에서는 HUD의 스킬·턴 넘기기 안내를 따릅니다.
-
-## 04. Tech Stack
-
-`project.godot`은 Godot **4.7** 기능 계열·GL Compatibility·GDScript와 GD-Sync **1.0.2**를 선언합니다. 이번에 설치 실행 파일의 `--version`에서 **4.7.2.stable.official.ed1daf0bf**를 확인했습니다.
-
-게임 물리는 2D `RigidBody2D` 기반입니다. 프로젝트의 Jolt 설정은 3D 항목이며 이 게임의 2D 물리 엔진으로 소개하지 않습니다. 자체 서버·DB·계정 인증은 없고 GD-Sync 호스트/참가자 권한을 사용합니다. 테스트는 Godot SceneTree 스크립트이며 Windows Desktop 내보내기 설정이 있습니다.
-
-## 05. Architecture
+## 온라인 대전 구조
 
 ```mermaid
 flowchart LR
-  UI[메뉴·배치·HUD·증강 선택] --> Game[GameManager·상태 머신]
-  Game --> Augment[AugmentManager·Resource·Effect]
-  Game --> Physics[보드·돌·2D 물리]
-  Game --> Net[NetworkManager·GD-Sync]
-  Net --> Host[호스트 검증·규칙·난수·물리 확정]
-  Host --> Snapshot[빠른 상태·reliable 부가 상태]
-  Snapshot --> Client[참가자 보간·로컬 대상 선택 보존]
+  UI[메뉴 · 배치 · HUD · 증강 선택] --> Game[GameManager]
+  Game --> Augment[AugmentManager · Effect]
+  Game --> Physics[판 · 돌 · 2D 물리]
+  Game --> Net[NetworkManager · GD-Sync]
+  Net --> Host[호스트: 입력 검증 · 규칙 · 물리 확정]
+  Host --> Snapshot[상태 스냅샷]
+  Snapshot --> Client[참가자: 보간해서 표시]
 ```
 
-현재 프로토콜은 **v6**입니다. v4에서 도입한 빠른 상태 최대 20Hz·유휴 heartbeat와 변경 시 부가 상태 분리를 유지합니다. 같은 버전끼리 접속해야 합니다. [네트워크 구조](docs/NETWORK_ARCHITECTURE.md)
+두 사람이 각자 물리를 계산하면 결과가 조금씩 달라지기 때문에, 물리와 규칙 판정은 호스트 한 곳에서만 하고 참가자에게는 결과만 보내도록 했습니다.
+위치처럼 자주 바뀌는 값은 최대 20Hz로 빠르게 보내고, 증강 보유 상태처럼 가끔 바뀌는 값은 바뀔 때만 따로 보냅니다.
+자세한 내용은 [네트워크 구조](docs/NETWORK_ARCHITECTURE.md)에 정리했습니다.
 
-## 06. Technical Challenges & Solutions
+## 개발하면서 해결한 문제
 
-- **참가자 대상 선택 취소 → 호스트 조준 상태가 로컬 선택을 덮음 → 로컬 SKILL_TARGETING 보존·요청/응답 구분 → `test_client_active_skill.gd`.**
-- **이전 발사력 표시 잔존 → 초기화·취소·스냅샷·재시작 경로 차이 → 공통 파워 초기화 → `test_shot_power_reset.gd`.**
-- **동결 상태에서 차례 진행과 중복 요청 → 발사 불가·지연 응답 → 수동 pass와 호스트 revision/sequence 검사 → `test_stasis_pass_turn.gd`.**
+**참가자가 증강 대상을 고르는 도중에 선택이 풀리는 문제**
+참가자가 대상을 고르고 있는데 호스트에서 오는 상태 스냅샷이 "조준 중" 상태로 덮어써서 선택 화면이 사라졌습니다.
+참가자 화면의 대상 선택 상태는 스냅샷이 덮어쓰지 않도록 보존하고, 요청과 응답을 구분하도록 고쳤습니다.
 
-관련 변경은 `ed2086c`, `989b60c`, `0b2f7cb`의 이력과 현 소스·회귀 단언으로 확인했습니다. 이번 실행 결과와 오류 로그의 한계는 [테스트 기록](docs/TEST_REPORT.md)을 참고하세요.
+**이전 발사의 파워 게이지가 남아 있는 문제**
+발사를 취소하거나 라운드를 다시 시작하는 경로마다 초기화 코드가 달라서, 어떤 경로에서는 이전 게이지가 그대로 남았습니다.
+게이지 초기화를 한 함수로 모으고 모든 경로에서 그 함수를 부르도록 정리했습니다.
 
-## 07. My Contributions
+**모든 돌이 얼었을 때 게임이 멈추는 문제**
+"타임 프리즈" 증강으로 내 돌이 전부 얼면 발사할 돌이 없어서 차례가 넘어가지 않았습니다.
+수동으로 턴을 넘기는 버튼을 추가하고, 온라인에서는 같은 요청이 두 번 오거나 늦게 도착해도 호스트가 순서 번호로 걸러내도록 했습니다.
 
-팀 작업 안내와 이슈·PR 기반 협업 도구가 포함됩니다. 위 항목은 게임 전체 기능입니다. 커밋 작성자만으로 기획·리소스·네트워크 전체를 개인 기여로 확정하지 않습니다. 개인 담당 범위·팀 구성·AI 도구 사용 범위는 추가 확인이 필요합니다. [협업 안내](docs/TEAM_GUIDE.md)
+세 문제 모두 같은 상황을 재현하는 테스트 스크립트를 `tests/`에 남겼습니다.
 
-## 08. Getting Started
+## 기술 스택
 
-Godot 4.7.2로 `project.godot`을 열고 F5를 누릅니다. 온라인 기능은 인터넷 연결과 GD-Sync 로컬 키 설정이 필요합니다. [키 예제 복사·공동 환경](docs/COLLABORATION_SETUP.md)과 [온라인 실행 안내](docs/ONLINE_MULTIPLAYER_GUIDE.md)를 확인하세요. 키 값은 문서나 커밋에 넣지 않습니다.
+- Godot 4.7, GDScript
+- GD-Sync (온라인 방 · 동기화)
+- Godot headless 테스트 스크립트
+
+## 실행 방법
+
+Godot 4.7로 `project.godot`을 열고 F5를 누르면 됩니다.
+온라인 대전은 GD-Sync 키 설정이 필요합니다. [협업 환경 설정](docs/COLLABORATION_SETUP.md)과 [온라인 실행 안내](docs/ONLINE_MULTIPLAYER_GUIDE.md)를 참고하세요.
+
+테스트는 headless로 실행합니다.
 
 ```powershell
-& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --path .
-& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/test_stasis_pass_turn.gd
-& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/test_client_active_skill.gd
-& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/test_shot_power_reset.gd
-& 'C:\Godot\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tests/test_all_augments.gd
+godot --headless --path . --script tests/test_all_augments.gd
+godot --headless --path . --script tests/test_client_active_skill.gd
 ```
 
-설치 경로는 환경에 맞게 바꿉니다. 이 스크립트들은 별도 개별 실행이며 전체 회귀 suite나 실제 GD-Sync 2인 접속 검사와 다릅니다. Windows 내보내기에는 같은 버전의 Export Templates가 필요합니다.
+Windows 실행 파일은 `Project > Export > Windows Desktop`으로 만들 수 있습니다.
 
-## 09. Project Structure
+## 폴더 구조
 
 ```text
-scenes/                 메인·HUD·효과 Scene
-scripts/core/           경기 상태·턴·입력 조율
-scripts/augments/       카탈로그·정의·22종 Effect
-scripts/gameplay/       보드·규칙·물리 밸런스·벽·투사체
-scripts/physics/        돌의 물리·변신·상태
-scripts/network/       GD-Sync 로비·요청 검증·동기화
-resources/augments/     증강 정의 22개
-tests/                  개별 headless·네트워크 회귀 검사
-docs/                   게임·증강·구조·검증·협업 문서
+scenes/              메인, HUD, 이펙트 씬
+scripts/core/        경기 상태, 턴, 입력
+scripts/augments/    증강 카탈로그와 22종 Effect
+scripts/gameplay/    판, 규칙, 벽, 투사체
+scripts/physics/     돌의 물리와 변신 상태
+scripts/network/     GD-Sync 로비, 요청 검증, 동기화
+resources/augments/  증강 정의 22개
+tests/               headless 테스트
+docs/                게임 규칙, 증강, 네트워크, 협업 문서
 ```
 
-[상세 구조](docs/PROJECT_STRUCTURE.md) · [게임 규칙](docs/GAME_DESIGN.md) · [향후 작업](docs/ROADMAP.md)
+## 팀
 
-## 10. Current Status & Limitations
-
-2026-11-21 선택한 headless 테스트 4개에서 PASS와 종료 코드 0을 확인했습니다. 동시에 GD-Sync null 인스턴스·디버거/profiler, 인증서 저장소·로그 경로 오류가 출력되었습니다. 오류 없는 전체 실행이나 실제 온라인 품질이 검증된 결과로 확대하지 않습니다.
-
-이전 v4 온라인 통합 성공 기록은 보존하지만 현재 v6의 별도 기기·실제 서비스 재검증은 이번에 수행하지 않았습니다. 실제 플레이 밸런스·공개 배포·일부 투사체 확장 등은 [로드맵](docs/ROADMAP.md)의 후속 과제입니다. 설정 영구 저장과 추가 접근성 옵션도 미구현입니다.
-
-## Windows 빌드
-
-Godot 4.7.2 Export Templates를 설치한 뒤 `Project > Export > Windows Desktop`에서 내보냅니다. 기본 경로는 `build/AugmentAlkkagi.exe`이며 PCK가 실행 파일에 포함됩니다.
+| GitHub |
+|---|
+| [peeta0126](https://github.com/peeta0126) (이민석) |
+| [amugeona0159](https://github.com/amugeona0159) |
+| [Sunggyu02](https://github.com/Sunggyu02) |
